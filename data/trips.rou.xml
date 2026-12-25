@@ -1,0 +1,23 @@
+<routes>
+    <vType id="car" accel="3" decel="5" sigma="0.5" length="5" minGap="2.5" maxSpeed="40" guiShape="passenger" />
+    <trip id="w_e" type="car" from="1370923770#0" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="e_w" type="car" from="1488813705#1" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sw_n" type="car" from="214601043" to="1487714423#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sm_n" type="car" from="-214606789#4" to="260775766" depart="0" departLane="best" departSpeed="max" />
+    <trip id="se_n" type="car" from="214601077" to="1487709028" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nw_s" type="car" from="-1487714423#0" to="-214601043" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nm_s" type="car" from="1487712089" to="214606789#4" depart="0" departLane="best" departSpeed="max" />
+    <trip id="ne_s" type="car" from="-1487709028" to="1488508476" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sw_w" type="car" from="214601043" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sm_w" type="car" from="-214606789#4" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="se_w" type="car" from="214601077" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nw_w" type="car" from="-1487714423#0" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nm_w" type="car" from="1487712089" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="ne_w" type="car" from="-1487709028" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sw_e" type="car" from="214601043" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="sm_e" type="car" from="-214606789#4" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="se_e" type="car" from="214601077" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nw_e" type="car" from="-1487714423#0" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="nm_e" type="car" from="1487712089" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <trip id="ne_e" type="car" from="-1487709028" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+</routes>

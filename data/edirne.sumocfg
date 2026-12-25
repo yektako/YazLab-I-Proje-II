@@ -8,6 +8,10 @@
     <input>
         <net-file value="edirne.net.xml"/>
         <route-files value="edirne.rou.xml"/>
+        <additional-files value="edirne.add.xml"/>
     </input>
+    <time>
+        <step-length value="1.0" />
+    </time>
 
 </sumoConfiguration>

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-12-24T08:48:09.679791+03:00 by Eclipse SUMO netedit 1.28.0
+<!-- generated on 2026-12-25T15:30:31.983438+03:00 by Eclipse SUMO netedit 1.28.0
 <neteditConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/neteditConfiguration.xsd">
 
     <input>
-        <sumocfg-file value="C:\Users\yekta\Documents\BSM\yazgel II\osm\edirne.sumocfg"/>
-        <sumo-net-file value="C:\Users\yekta\Documents\BSM\yazgel II\osm\edirne.net.xml"/>
+        <sumocfg-file value="C:\Users\yekta\Documents\BSM\yazgel II\traci\data\edirne.sumocfg"/>
+        <route-files value="C:\Users\yekta\Documents\BSM\yazgel II\traci\data\edirne.rou.xml"/>
+        <sumo-net-file value="C:\Users\yekta\Documents\BSM\yazgel II\traci\data\edirne.net.xml"/>
     </input>
 
     <output>
-        <output-file value="C:\Users\yekta\Documents\BSM\yazgel II\osm\edirne.net.xml"/>
+        <output-file value="C:\Users\yekta\Documents\BSM\yazgel II\traci\data\edirne.net.xml"/>
     </output>
 
     <processing>
@@ -1798,9 +1799,7 @@
         <phase duration="5"  state="rr"/>
     </tlLogic>
     <tlLogic id="10922362360" type="static" programID="0" offset="0">
-        <phase duration="82" state="GG"/>
-        <phase duration="3"  state="yy"/>
-        <phase duration="5"  state="rr"/>
+        <phase duration="63" state="GG"/>
     </tlLogic>
     <tlLogic id="10922362402" type="static" programID="0" offset="0">
         <phase duration="82" state="GGG"/>
@@ -1828,9 +1827,7 @@
         <phase duration="5"  state="rr"/>
     </tlLogic>
     <tlLogic id="1813039306" type="static" programID="0" offset="0">
-        <phase duration="82" state="GG"/>
-        <phase duration="3"  state="yy"/>
-        <phase duration="5"  state="rr"/>
+        <phase duration="63" state="GG"/>
     </tlLogic>
     <tlLogic id="2241019740" type="static" programID="0" offset="0">
         <phase duration="79" state="G"/>
@@ -1848,24 +1845,24 @@
         <phase duration="5"  state="r"/>
     </tlLogic>
     <tlLogic id="5164299061" type="static" programID="0" offset="0">
-        <phase duration="79" state="G"/>
-        <phase duration="6"  state="y"/>
-        <phase duration="5"  state="r"/>
+        <phase duration="20" state="G"/>
+        <phase duration="3"  state="y"/>
+        <phase duration="40" state="r"/>
     </tlLogic>
     <tlLogic id="5164299062" type="static" programID="0" offset="0">
-        <phase duration="82" state="GG"/>
+        <phase duration="40" state="GG"/>
         <phase duration="3"  state="yy"/>
-        <phase duration="5"  state="rr"/>
+        <phase duration="20" state="rr"/>
     </tlLogic>
     <tlLogic id="5164299063" type="static" programID="0" offset="0">
-        <phase duration="82" state="GG"/>
+        <phase duration="40" state="GG"/>
         <phase duration="3"  state="yy"/>
-        <phase duration="5"  state="rr"/>
+        <phase duration="20" state="rr"/>
     </tlLogic>
     <tlLogic id="5164299064" type="static" programID="0" offset="0">
-        <phase duration="79" state="G"/>
-        <phase duration="6"  state="y"/>
-        <phase duration="5"  state="r"/>
+        <phase duration="20" state="G"/>
+        <phase duration="3"  state="y"/>
+        <phase duration="40" state="r"/>
     </tlLogic>
     <tlLogic id="5696743886" type="static" programID="0" offset="0">
         <phase duration="82" state="GG"/>
