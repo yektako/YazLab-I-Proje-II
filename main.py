@@ -34,10 +34,13 @@ if len(args) == 2:
         match args[1]:
             case "1":
                 start_route_files += ",data/scenario_1.rou.xml"
+                print("Birinci senaryo: Rastgele trafik")
             case "2":
                 start_route_files += ",data/scenario_2.rou.xml"
+                print("İkinci senaryo: Yan yollardan ana yola yoğun katılım")
             case "3":
                 start_route_files += ",data/scenario_3.rou.xml"
+                print("Üçüncü senaryo: Kuzey/güney arası yoğun trafik")
 
 print("Simülasyon başlatılıyor")
 
@@ -69,8 +72,8 @@ roundabout_3 = roundabout(
 )
 
 step = 0
-step_timestamp = time.time()
-while traci.simulation.getMinExpectedNumber() > 0:
+end_time = 1000
+while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() <= end_time:
     traci.simulationStep()
 
     roundabout_1.update(step)

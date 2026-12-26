@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-12-25T15:05:45.531429+03:00 by Eclipse SUMO duarouter 1.28.0
+<!-- generated on 2026-12-26T12:21:33.598138+03:00 by Eclipse SUMO duarouter 1.28.0
 <duarouterConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>
@@ -21,12 +21,13 @@
 -->
 
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
-    <vType id="car" length="5.00" minGap="2.50" maxSpeed="40.00" guiShape="passenger" accel="3" decel="5" sigma="0.5"/>
-    <vehicle id="w_e" type="car" depart="0.00" departLane="best" departSpeed="max">
+    <vType id="bus" length="7.00" minGap="2.50" maxSpeed="40.00" guiShape="bus" color="255,102,51" accel="3" decel="5" sigma="0.5"/>
+    <vehicle id="w_e" type="bus" depart="0.00" departLane="best" departSpeed="max">
         <routeDistribution last="0">
             <route cost="179.40" probability="1.00000000" edges="1370923770#0 1370923770#1 1370923770#2 1370923770#3 1473569984 1370923771#0 1370923771#1 1370923771#2 1370923771#3 1370923771#4 1370923771#5 1370923771#6 1370923771#7 1370923771#8 1370923771#9 1175188131#0 1175188131#1 1175188131#2 1175188131#3 1175188131#4 1175188131#5 1175188131#6 1175188131#7 1175188131#8 1175188131#9 1175188131#10 1175188131#11 1175188131#12 1175188131#13 1175188131#14 1549593520#0 1549593520#1 1549593520#2 1473357639 1488814251 1488814252#0"/>
         </routeDistribution>
     </vehicle>
+    <vType id="car" length="5.00" minGap="2.50" maxSpeed="40.00" guiShape="passenger" color="204,204,26" accel="3" decel="5" sigma="0.5"/>
     <vehicle id="e_w" type="car" depart="0.00" departLane="best" departSpeed="max">
         <routeDistribution last="0">
             <route cost="180.16" probability="1.00000000" edges="1488813705#1 1488813706 1488813707 1488813708#0 1488813708#1 1488813708#2 1473373855#0 1473373855#1 1473373855#2 1473373855#3 1473373855#4 1473373855#5 1473373856#0 1473373856#1 1473373848#0 1473373848#1 1473373848#2 1473373848#3 1473373848#4 1473373848#5 1473373848#6 1473373848#7 1473373848#8 1473373848#9 1473373848#10 1473373848#11 1473373848#12 1473373848#13 1473373848#14 1473373848#15 1473783926 1473570003#0 1473570003#1 1473570003#2 1473570003#3 1473570003#4 1473570003#5 1473783927 598560437#0 598560437#1 598560437#2 598560437#3"/>

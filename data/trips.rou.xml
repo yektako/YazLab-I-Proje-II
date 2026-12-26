@@ -1,6 +1,7 @@
 <routes>
-    <vType id="car" accel="3" decel="5" sigma="0.5" length="5" minGap="2.5" maxSpeed="40" guiShape="passenger" />
-    <trip id="w_e" type="car" from="1370923770#0" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
+    <vType id="car" accel="3" decel="5" sigma="0.5" length="5" minGap="2.5" maxSpeed="40" color="0.8,0.8,0.1" guiShape="passenger" />
+    <vType id="bus" accel="3" decel="5" sigma="0.5" length="7" minGap="2.5" maxSpeed="40" color="1,0.4,0.2" guiShape="bus" />
+    <trip id="w_e" type="bus" from="1370923770#0" to="1488814252#0" depart="0" departLane="best" departSpeed="max" />
     <trip id="e_w" type="car" from="1488813705#1" to="598560437#3" depart="0" departLane="best" departSpeed="max" />
     <trip id="sw_n" type="car" from="214601043" to="1487714423#0" depart="0" departLane="best" departSpeed="max" />
     <trip id="sm_n" type="car" from="-214606789#4" to="260775766" depart="0" departLane="best" departSpeed="max" />
