@@ -1,4 +1,4 @@
-import sys, time, uuid, random
+import sys, time, uuid, random, argparse
 import traci
 from sumolib import checkBinary
 from ids import *
@@ -27,24 +27,30 @@ def add_vehicle_random():
     route = random.choice(routes)
     add_vehicle(route)
 
-sumoBinary = checkBinary('sumo-gui')
+parser = argparse.ArgumentParser()
+parser.add_argument("-s","--scenario", type=int, help="Çalıştırılacak senaryo")
+parser.add_argument("-g","--gui", action="store_true", help="Grafiksel uygulamada aç")
+args = parser.parse_args()
 
-args = sys.argv[1:]
+if args.gui:
+    sumoBinary = checkBinary('sumo-gui')
+else:
+    sumoBinary = checkBinary('sumo')
+
 start_route_files = "data/edirne.rou.xml"
 is_scenario = False
-if len(args) == 2:
-    if args[0] in ("-s","--scenario"):
-        is_scenario = True
-        match args[1]:
-            case "1":
-                start_route_files += ",data/scenario_1.rou.xml"
-                print("Birinci senaryo: Rastgele trafik")
-            case "2":
-                start_route_files += ",data/scenario_2.rou.xml"
-                print("İkinci senaryo: Yan yollardan ana yola yoğun katılım")
-            case "3":
-                start_route_files += ",data/scenario_3.rou.xml"
-                print("Üçüncü senaryo: Kuzey/güney arası yoğun trafik")
+if args.scenario is not None:
+    is_scenario = True
+    match args.scenario:
+        case 1:
+            start_route_files += ",data/scenario_1.rou.xml"
+            print("Birinci senaryo: Rastgele trafik")
+        case 2:
+            start_route_files += ",data/scenario_2.rou.xml"
+            print("İkinci senaryo: Yan yollardan ana yola yoğun katılım")
+        case 3:
+            start_route_files += ",data/scenario_3.rou.xml"
+            print("Üçüncü senaryo: Kuzey/güney arası yoğun trafik")
 
 print("Simülasyon başlatılıyor")
 
@@ -78,13 +84,11 @@ roundabout_3 = roundabout(
 step = 0
 end_time = 1000
 min_vehicles = 300
-while traci.simulation.getMinExpectedNumber() > 0:
+while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() < end_time:
     traci.simulationStep()
     if not is_scenario:
         if traci.simulation.getMinExpectedNumber() < min_vehicles:
             add_vehicle_random()
-    else:
-        if traci.simulation.getTime() > end_time: break
 
     roundabout_1.update(step)
     roundabout_2.update(step)
