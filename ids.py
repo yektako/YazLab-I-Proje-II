@@ -1,5 +1,13 @@
 from dataclasses import dataclass
 
+@dataclass
+class route:
+    id: str
+    edges: tuple
+
+def get_route_str(route: route) -> str:
+    return "r" + str( routes.index(route) )
+
 tls_1_e = 5164299063
 tls_1_w = 5164299062
 tls_1_n = 5164299064
@@ -48,11 +56,6 @@ edges = [
     edge_sm_n,edge_sm_s,edge_nm_n,edge_nm_s,
     edge_se_n,edge_se_s,edge_ne_n,edge_ne_s
 ]
-
-@dataclass
-class route:
-    id: str
-    edges: tuple
 
 # Batıdan doğuya
 route_w_e = route( "w_e", (edge_w_e, edge_e_e) )

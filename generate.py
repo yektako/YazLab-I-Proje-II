@@ -6,16 +6,14 @@ VTYPE_CAR = """
 VTYPE_BUS = """
     <vType id="bus" accel="3" decel="5" sigma="0.5" length="7" minGap="2.5" maxSpeed="40" color="1,0.4,0.2" guiShape="bus" />"""
 
-def get_route_str(route: route) -> str:
-    return "r" + str( routes.index(route) )
-
 def vehicle_string(route_str: str) -> str:
     id = uuid.uuid4()
     vehicle_type = "car"
     if random.random() < 0.1:
         vehicle_type = "bus"
     route = route_str
-    depart = random.randint(0,500)
+    depart = random.randint(0,600)
+    if random.random() > 0.8: depart += random.randint(0,400)
 
     return """    <vehicle id="%i" type="%s" route="%s" depart="%i" departLane="best"/>""" % (id, vehicle_type, route, depart)
 
@@ -114,6 +112,7 @@ if sumo_path:
         if os.path.exists(output_path): os.remove(output_path)
         subprocess.run([sys.executable, sort_path, "--big","-o",output_path,input_path])
         if os.path.exists(input_path): os.remove(input_path)
+        print(output_path)
     print("Araçlar ayrılma süresine göre sıralandı")
 else:
     print("SUMO araçları bulunamadı")

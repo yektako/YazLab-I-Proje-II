@@ -5,16 +5,18 @@ from ids import *
 from controller import *
 
 def add_route(route: route):
-    traci.route.add(route.id, route.edges)
+    route_id = get_route_str(route)
+    traci.route.add(route_id, route.edges)
 
 def add_all_routes():
     for route in routes:
         add_route(route)
 
 def add_vehicle(route: route):
+    route_id = get_route_str(route)
     traci.vehicle.add(
         vehID = uuid.uuid4(),
-        routeID = route.id,
+        routeID = route_id,
         typeID = "DEFAULT_VEHTYPE",
         depart = "now",
         departLane = "best",
@@ -29,8 +31,10 @@ sumoBinary = checkBinary('sumo-gui')
 
 args = sys.argv[1:]
 start_route_files = "data/edirne.rou.xml"
+is_scenario = False
 if len(args) == 2:
     if args[0] in ("-s","--scenario"):
+        is_scenario = True
         match args[1]:
             case "1":
                 start_route_files += ",data/scenario_1.rou.xml"
@@ -73,8 +77,14 @@ roundabout_3 = roundabout(
 
 step = 0
 end_time = 1000
-while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() <= end_time:
+min_vehicles = 300
+while traci.simulation.getMinExpectedNumber() > 0:
     traci.simulationStep()
+    if not is_scenario:
+        if traci.simulation.getMinExpectedNumber() < min_vehicles:
+            add_vehicle_random()
+    else:
+        if traci.simulation.getTime() > end_time: break
 
     roundabout_1.update(step)
     roundabout_2.update(step)
