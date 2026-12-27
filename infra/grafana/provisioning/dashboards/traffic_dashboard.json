@@ -1,0 +1,507 @@
+{
+  "id": null,
+  "uid": "edirne-traffic",
+  "title": "Edirne Kavşak İzleme",
+  "description": "K1, K2 ve K3 kavşaklarının 10 saniyelik özetleri",
+  "tags": ["edirne", "sumo", "trafik"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "label": "Çalıştırma",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "query": "SELECT run_id FROM traffic_metrics GROUP BY run_id ORDER BY max(window_start) DESC",
+        "definition": "SELECT run_id FROM traffic_metrics GROUP BY run_id ORDER BY max(window_start) DESC",
+        "refresh": 2,
+        "sort": 0,
+        "regex": "",
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false,
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Ortalama kuyruk uzunluğu",
+      "description": "Kavşak kenarlarında duran araç sayısı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 1,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisLabel": "araç",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": 30000,
+            "stacking": { "mode": "none", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avgOrNullIf(avg_queue_length, intersection_id = 'K1') AS K1, avgOrNullIf(avg_queue_length, intersection_id = 'K2') AS K2, avgOrNullIf(avg_queue_length, intersection_id = 'K3') AS K3 FROM traffic_metrics WHERE $__timeFilter(window_start) AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Ortalama bekleme süresi",
+      "description": "Araç başına ortalama bekleme süresi",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 1,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisLabel": "saniye / araç",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": 30000,
+            "stacking": { "mode": "none", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avgOrNullIf(avg_waiting_time, intersection_id = 'K1') AS K1, avgOrNullIf(avg_waiting_time, intersection_id = 'K2') AS K2, avgOrNullIf(avg_waiting_time, intersection_id = 'K3') AS K3 FROM traffic_metrics WHERE $__timeFilter(window_start) AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Ortalama hız",
+      "description": "Araç sayısına göre ağırlıklı ortalama hız",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms",
+          "min": 0,
+          "decimals": 1,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisLabel": "m/s",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": 30000,
+            "stacking": { "mode": "none", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["lastNotNull", "mean", "min"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avgOrNullIf(avg_speed, intersection_id = 'K1') AS K1, avgOrNullIf(avg_speed, intersection_id = 'K2') AS K2, avgOrNullIf(avg_speed, intersection_id = 'K3') AS K3 FROM traffic_metrics WHERE $__timeFilter(window_start) AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Ortalama doluluk",
+      "description": "Kavşak kenarlarının ortalama doluluk oranı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "decimals": 1,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisLabel": "doluluk",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": 30000,
+            "stacking": { "mode": "none", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avgOrNullIf(avg_occupancy, intersection_id = 'K1') AS K1, avgOrNullIf(avg_occupancy, intersection_id = 'K2') AS K2, avgOrNullIf(avg_occupancy, intersection_id = 'K3') AS K3 FROM traffic_metrics WHERE $__timeFilter(window_start) AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "K1 sinyal planı",
+      "description": "Her 10 saniyelik pencerede fazların payı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 16 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.9,
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avg(phase_ns_green) AS `Kuzey-Güney yeşil`, avg(phase_ns_yellow) AS `Kuzey-Güney sarı`, avg(phase_we_green) AS `Doğu-Batı yeşil`, avg(phase_we_yellow) AS `Doğu-Batı sarı` FROM traffic_metrics WHERE $__timeFilter(window_start) AND intersection_id = 'K1' AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "K2 sinyal planı",
+      "description": "Her 10 saniyelik pencerede fazların payı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 16 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.9,
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avg(phase_ns_green) AS `Kuzey-Güney yeşil`, avg(phase_ns_yellow) AS `Kuzey-Güney sarı`, avg(phase_we_green) AS `Doğu-Batı yeşil`, avg(phase_we_yellow) AS `Doğu-Batı sarı` FROM traffic_metrics WHERE $__timeFilter(window_start) AND intersection_id = 'K2' AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "K3 sinyal planı",
+      "description": "Her 10 saniyelik pencerede fazların payı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 16 },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.9,
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Kuzey-Güney sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı yeşil" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Doğu-Batı sarı" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT window_start AS time, avg(phase_ns_green) AS `Kuzey-Güney yeşil`, avg(phase_ns_yellow) AS `Kuzey-Güney sarı`, avg(phase_we_green) AS `Doğu-Batı yeşil`, avg(phase_we_yellow) AS `Doğu-Batı sarı` FROM traffic_metrics WHERE $__timeFilter(window_start) AND intersection_id = 'K3' AND ('${run_id:raw}' = '' OR run_id = '${run_id:raw}') GROUP BY window_start ORDER BY window_start"
+        }
+      ]
+    }
+  ]
+}

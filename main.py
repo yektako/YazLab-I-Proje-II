@@ -1,8 +1,10 @@
+# main.py
 import sys, time, uuid, random, argparse
 import traci
 from sumolib import checkBinary
 from ids import *
 from controller import *
+from producer import TrafficProducer, env_float
 
 def add_route(route: route):
     route_id = get_route_str(route)
@@ -81,20 +83,41 @@ roundabout_3 = roundabout(
     tls_nn = tls_3_nn
 )
 
+roundabouts = {
+    "K1": roundabout_1,
+    "K2": roundabout_2,
+    "K3": roundabout_3,
+}
+
+# Senaryo verilmediyse 0 (rastgele araç üretimi) olarak kaydedilir
+telemetry = TrafficProducer(scenario = args.scenario or 0)
+step_delay = env_float("STEP_DELAY", 0.0)
+
 step = 0
 end_time = 1000
 min_vehicles = 300
-while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() < end_time:
-    traci.simulationStep()
-    if not is_scenario:
-        if traci.simulation.getMinExpectedNumber() < min_vehicles:
-            add_vehicle_random()
+try:
+    while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() < end_time:
+        traci.simulationStep()
+        if not is_scenario:
+            if traci.simulation.getMinExpectedNumber() < min_vehicles:
+                add_vehicle_random()
 
-    roundabout_1.update(step)
-    roundabout_2.update(step)
-    roundabout_3.update(step)
+        # Kontrolcü güncellenmeden ölçülür: kaydedilen faz, az önce
+        # simüle edilen adımda geçerli olan fazdır.
+        telemetry.publish_step(step, roundabouts)
 
-    step += 1
+        roundabout_1.update(step)
+        roundabout_2.update(step)
+        roundabout_3.update(step)
 
-print("Simülasyon tamamlandı")
-traci.close()
+        step += 1
+
+        if step_delay > 0:
+            time.sleep(step_delay)
+
+    print("Simülasyon tamamlandı")
+    traci.close()
+    telemetry.finish()
+finally:
+    telemetry.close()

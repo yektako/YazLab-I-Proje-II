@@ -1,0 +1,23 @@
+# Dockerfile.spark
+FROM apache/spark:3.5.1-scala2.12-java17-python3-ubuntu
+
+USER root
+
+ENV PYTHONUNBUFFERED=1
+
+RUN pip3 install --no-cache-dir requests==2.32.3
+
+# Kafka paketini derleme sırasında indirip /opt/ivy içinde sakla
+RUN mkdir -p /opt/ivy /opt/checkpoints \
+    && echo "print('Kafka paketi hazir')" > /tmp/warmup.py \
+    && /opt/spark/bin/spark-submit \
+        --master "local[1]" \
+        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
+        --conf spark.jars.ivy=/opt/ivy \
+        /tmp/warmup.py \
+    && rm /tmp/warmup.py
+
+WORKDIR /app
+COPY spark_processor.py /app/spark_processor.py
+
+ENTRYPOINT ["/opt/spark/bin/spark-submit", "--master", "local[2]", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1", "--conf", "spark.jars.ivy=/opt/ivy", "--conf", "spark.ui.showConsoleProgress=false", "/app/spark_processor.py"]
