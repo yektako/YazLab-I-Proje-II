@@ -28,9 +28,9 @@ CLICKHOUSE_TABLE = os.getenv("CLICKHOUSE_TABLE", "traffic_metrics")
 CHECKPOINT_DIR = os.getenv("CHECKPOINT_DIR", "/opt/checkpoints/traffic_metrics")
 
 # Bu iki değer değişirse producer.py içindeki FLUSH_WAIT_SECONDS da güncellenmeli
-WINDOW_DURATION = "10 seconds"
-WATERMARK_DELAY = "5 seconds"
-TRIGGER_INTERVAL = "5 seconds"
+WINDOW_DURATION = "4 seconds"
+WATERMARK_DELAY = "3 seconds"
+TRIGGER_INTERVAL = "3 seconds"
 
 FLUSH_INTERSECTION_ID = "_flush"
 ISO_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'"
@@ -206,7 +206,7 @@ def main():
     query = (
         metrics.writeStream
         .queryName("traffic_metrics")
-        .outputMode("append")
+        .outputMode("update")
         .foreachBatch(write_batch)
         .option("checkpointLocation", CHECKPOINT_DIR)
         .trigger(processingTime=TRIGGER_INTERVAL)

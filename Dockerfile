@@ -13,7 +13,9 @@ RUN pip install --no-cache-dir eclipse-sumo traci sumolib kafka-python==2.3.0
 WORKDIR /yazlab-proje
 COPY . .
 
-# SCENARIO=1, 2 veya 3 ise "-s" ile geçirilir; boş bırakılırsa senaryosuz çalışır
-ENV SCENARIO=1
+ENV SCENARIO=1 \
+    ADAPTIVE=true \
+    GUI=false \
+    END_TIME=600
 
-CMD ["sh", "-c", "exec python main.py ${SCENARIO:+-s $SCENARIO}"]
+CMD ["sh", "-c", "exec python main.py"]

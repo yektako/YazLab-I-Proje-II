@@ -44,25 +44,35 @@ RECONNECT_COOLDOWN_SECONDS = 30
 # bitince bu süre kadar beklenip bir işaret mesajı gönderilir; böylece son
 # pencereler de yazılır. Değer, spark_processor.py içindeki pencere (10 sn) ile
 # watermark (5 sn) toplamından büyük olmalıdır.
-FLUSH_WAIT_SECONDS = 18
+FLUSH_WAIT_SECONDS = 10
 FLUSH_INTERSECTION_ID = "_flush"
 
 logging.getLogger("kafka").setLevel(logging.ERROR)
 
 
-def env_bool(name, default):
+def env_bool(name, default: bool):
     value = os.getenv(name)
     if value is None or not value.strip():
         return default
     return value.strip().lower() in ("1", "true", "yes", "on")
 
 
-def env_float(name, default):
+def env_float(name, default: float):
     value = os.getenv(name)
     if value is None or not value.strip():
         return default
     try:
         return float(value)
+    except ValueError:
+        print(f"[telemetri] {name}={value!r} sayı değil, {default} kullanılıyor")
+        return default
+
+def env_int(name, default: int):
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    try:
+        return int(value)
     except ValueError:
         print(f"[telemetri] {name}={value!r} sayı değil, {default} kullanılıyor")
         return default
@@ -97,7 +107,9 @@ class KafkaSender:
             if time.monotonic() < self.next_retry or not self._try_connect():
                 self.dropped += 1
                 return
+        
         try:
+            if self.producer is None: return
             future = self.producer.send(
                 self.topic,
                 key=key.encode("utf-8"),
@@ -181,7 +193,7 @@ class TrafficProducer:
 
     def publish_step(self, step, roundabouts):
         """Her kavşak için bir JSON mesajı gönderir."""
-        if not self.enabled:
+        if not self.enabled or self.sender is None:
             return
 
         arrivals, arrived_total = self._count_arrivals()
@@ -207,7 +219,7 @@ class TrafficProducer:
 
     def finish(self):
         """Simülasyon normal bittiğinde son Spark pencerelerini kapattırır."""
-        if not self.enabled or self.sender.producer is None:
+        if not self.enabled or self.sender is None:
             return
         print(f"[telemetri] Son pencereler için {FLUSH_WAIT_SECONDS} sn bekleniyor")
         time.sleep(FLUSH_WAIT_SECONDS)

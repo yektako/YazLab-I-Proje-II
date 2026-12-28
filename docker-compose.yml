@@ -21,6 +21,7 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+      KAFKA_LOG4J_ROOT_LOGLEVEL: WARN
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
@@ -70,6 +71,7 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: "grafana-clickhouse-datasource"
       GF_SECURITY_ADMIN_USER: "admin"
       GF_SECURITY_ADMIN_PASSWORD: "admin"
+      GF_LOG_LEVEL: "warning"
     ports:
       - "3000:3000"
     volumes:
@@ -95,6 +97,7 @@ services:
       CHECKPOINT_DIR: "/opt/checkpoints/traffic_metrics"
     volumes:
       - spark-checkpoints:/opt/checkpoints
+      - .:/app
     depends_on:
       kafka:
         condition: service_healthy
@@ -112,15 +115,16 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}"
       ENABLE_KAFKA: "${ENABLE_KAFKA:-true}"
-      SCENARIO: "${SCENARIO-1}"
       RUN_ID: "${RUN_ID:-s1_fixed_01}"
       CONTROLLER_TYPE: "${CONTROLLER_TYPE:-fixed}"
-      STEP_DELAY: "${STEP_DELAY:-0.2}"
     depends_on:
       kafka:
         condition: service_healthy
       kafka-init:
         condition: service_completed_successfully
+    command: python main.py ${ARGS}
+    volumes:
+      - .:/yazlab-proje
     restart: "no"
 
 volumes:

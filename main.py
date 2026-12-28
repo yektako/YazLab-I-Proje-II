@@ -1,10 +1,10 @@
 # main.py
-import sys, time, uuid, random, argparse
+import os, sys, time, uuid, random, argparse
 import traci
 from sumolib import checkBinary
 from ids import *
 from controller import *
-from producer import TrafficProducer, env_float
+from producer import TrafficProducer, env_float, env_bool, env_int
 
 def add_route(route: route):
     route_id = get_route_str(route)
@@ -29,21 +29,21 @@ def add_vehicle_random():
     route = random.choice(routes)
     add_vehicle(route)
 
-parser = argparse.ArgumentParser()
-parser.add_argument("-s","--scenario", type=int, help="Çalıştırılacak senaryo")
-parser.add_argument("-g","--gui", action="store_true", help="Grafiksel uygulamada aç")
-args = parser.parse_args()
+args_gui = env_bool("GUI",False)
+args_scenario = env_int("SCENARIO",1)
+args_adaptive = env_bool("ADAPTIVE",False)
+args_end_time = env_int("END_TIME",600)
 
-if args.gui:
+if args_gui:
     sumoBinary = checkBinary('sumo-gui')
 else:
     sumoBinary = checkBinary('sumo')
 
 start_route_files = "data/edirne.rou.xml"
 is_scenario = False
-if args.scenario is not None:
+if args_scenario is not None:
     is_scenario = True
-    match args.scenario:
+    match args_scenario:
         case 1:
             start_route_files += ",data/scenario_1.rou.xml"
             print("Birinci senaryo: Rastgele trafik")
@@ -56,9 +56,10 @@ if args.scenario is not None:
 
 print("Simülasyon başlatılıyor")
 
-traci.start([sumoBinary, "-c", "data/edirne.sumocfg", "--route-files", start_route_files])
+traci.start([sumoBinary, "-c", "data/edirne.sumocfg", "--no-step-log", "true", "--route-files", start_route_files])
 
 roundabout_1 = roundabout(
+    key = "K1",
     tls_w = tls_1_w,
     tls_e = tls_1_e,
     tls_s = tls_1_s,
@@ -67,6 +68,7 @@ roundabout_1 = roundabout(
     tls_nn = tls_1_nn
 )
 roundabout_2 = roundabout(
+    key = "K2",
     tls_w = tls_2_w,
     tls_e = tls_2_e,
     tls_s = tls_2_s,
@@ -75,6 +77,7 @@ roundabout_2 = roundabout(
     tls_nn = tls_2_nn
 )
 roundabout_3 = roundabout(
+    key = "K3",
     tls_w = tls_3_w,
     tls_e = tls_3_e,
     tls_s = tls_3_s,
@@ -90,12 +93,24 @@ roundabouts = {
 }
 
 # Senaryo verilmediyse 0 (rastgele araç üretimi) olarak kaydedilir
-telemetry = TrafficProducer(scenario = args.scenario or 0)
+telemetry = TrafficProducer(scenario = args_scenario or 0)
 step_delay = env_float("STEP_DELAY", 0.0)
 
+if args_adaptive:
+    if telemetry.enabled:
+        for ra in roundabouts.values():
+            ra.is_adaptive = True
+        print("Adaptif kontrol açık")
+    else:
+        print("Telemetri kapalı, adaptif kontrol yapılamıyor")
+else:
+    print("Adaptif kontrol kapalı")
+
 step = 0
-end_time = 1000
+step_printed = True
+end_time = args_end_time
 min_vehicles = 300
+total_arrived = 0
 try:
     while traci.simulation.getMinExpectedNumber() > 0 and traci.simulation.getTime() < end_time:
         traci.simulationStep()
@@ -107,16 +122,26 @@ try:
         # simüle edilen adımda geçerli olan fazdır.
         telemetry.publish_step(step, roundabouts)
 
-        roundabout_1.update(step)
-        roundabout_2.update(step)
-        roundabout_3.update(step)
+        if args_adaptive:
+            update_all_roundabouts(step,roundabouts)
+        else:
+            roundabout_1.update_fixed(step)
+            roundabout_2.update_fixed(step)
+            roundabout_3.update_fixed(step)
 
+        total_arrived += traci.simulation.getArrivedNumber()
         step += 1
+
+        if step % 50 == 0 and not step_printed:
+            step_printed = True
+            print("Simülasyon çalışıyor: %i. adım" % (step))
+        elif step_printed:
+            step_printed = False
 
         if step_delay > 0:
             time.sleep(step_delay)
 
-    print("Simülasyon tamamlandı")
+    print("%i. adımda simülasyon tamamlandı" % (step))
     traci.close()
     telemetry.finish()
 finally:
