@@ -4,7 +4,6 @@ Proje raporu bağlantısı: [Google Drive](https://drive.google.com/file/d/13O4_
 ## Projenin Amacı
 Bu proje, trafik simülasyonundan veri alınarak büyük veri işleme araçları ile adaptif sinyal planı oluşturarak kavşaklardaki trafik yoğunluğunu azaltmayı hedefler.
 
-## Projenin Akış Diyagramı
 ## Sistem Mimarisi
 
 ```mermaid
